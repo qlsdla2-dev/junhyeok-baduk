@@ -91,7 +91,41 @@ dialog::backdrop{background:#0007}
 .save-row{border-top:1px solid var(--line);padding:10px 0;flex-wrap:wrap}
 .save-row small{display:block;color:var(--mut)}
 .file-label{display:block;margin-top:12px;font-weight:600}
-.file-label input{display:block;margin-top:6px;max-width:100%}</style>
+.file-label input{display:block;margin-top:6px;max-width:100%}
+#fullMenu{display:none}
+.player-line{display:flex;align-items:center;gap:9px;padding:8px 3px;font-weight:600}
+.player-stone{width:22px;height:22px;border-radius:50%;border:1px solid #777;box-shadow:1px 2px 3px #0003}
+.player-stone.black{background:radial-gradient(circle at 32% 25%,#777,#151515 60%,#000)}
+.player-stone.white{background:radial-gradient(circle at 32% 25%,#fff,#eee9dc 60%,#b7aa94)}
+.player-count{margin-left:auto;font-variant-numeric:tabular-nums}
+#gameTime,#menuTime{font-variant-numeric:tabular-nums;color:var(--mut)}
+.menu-list{display:grid;gap:8px}
+.menu-list button{text-align:left;padding:11px 14px}
+main.board-full>.bar,main.board-full>.info,main.board-full .player-name-extra{display:none}
+main.board-full #fullMenu{display:block;position:fixed;top:8px;right:10px;z-index:2;padding:7px 10px}
+main.board-full #c,main.board-full>.player-line{
+  width:min(calc(100vw - 24px),calc(100vh - 150px));
+  width:min(calc(100vw - 24px),calc(100dvh - 150px));
+}
+main.board-full>.player-line{flex-shrink:0;padding:5px 2px}
+main.board-full{padding-top:40px}
+
+#levelTabs{gap:6px;margin:12px 0}
+#levelTabs button{flex:1;padding:8px 5px;white-space:nowrap}
+.lesson-detail{line-height:1.7;color:var(--mut);margin:6px 0 12px}
+.lesson-stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.lesson-board-wrap{position:relative;max-width:440px;margin:auto}
+#lc{border-radius:0;box-shadow:none}
+#lessonBadge{position:absolute;top:5px;left:50%;transform:translateX(-50%);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
+#lessonBadge.correct{background:#175b42;color:white}
+#lessonBadge.retry{background:#784518;color:white}
+.lesson-nav{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
+#lo{padding:0 10px;margin:8px 0}
+#lf{font-size:15px;line-height:1.5;margin:0;padding:0 10px 8px;min-height:0}
+#lf:empty{display:none}
+.lesson-stage.text-only .lesson-board-wrap{display:none}
+#studySources{font-size:13px;color:var(--mut);margin-top:14px}
+</style>
 </head>
 <body>
 <main>
@@ -105,10 +139,13 @@ dialog::backdrop{background:#0007}
 <button class="p" id="new">새 대국</button><button id="reset">설정 바꾸기</button>
 <button id="undo">한 수 무르기</button>
 <button id="pass">한 수 쉬기</button>
-<button id="full" aria-pressed="false">전체 화면</button><button id="saveGame">대국 저장</button><button id="loadGame">불러오기</button>
+<button id="full" aria-pressed="false">전체 화면</button><button id="countGame">계가</button><button id="saveGame">대국 저장</button><button id="loadGame">불러오기</button>
 </div>
+<button id="fullMenu" aria-haspopup="dialog">☰ 메뉴</button>
+<div id="topPlayer" class="player-line"><i class="player-stone"></i><span class="player-name"></span><span class="player-count"></span></div>
 <canvas id="c" aria-label="바둑판"></canvas>
-<div class="info"><div id="st"></div><div class="cap"><span><i class="dot b"></i><b id="c1">0</b></span><span><i class="dot w"></i><b id="c2">0</b></span></div></div>
+<div id="bottomPlayer" class="player-line"><i class="player-stone"></i><span class="player-name"></span><span class="player-count"></span></div>
+<div class="info"><div id="st"></div><span id="gameTime">대국 시간 00:00</span></div>
 <p class="note">따낸 돌 수가 오른쪽에 표시됩니다. 계가는 중국식(집+돌)에 덤 6.5집이며, 죽은 돌은 자동으로 치워지지 않으니 끝내기 전에 직접 따내 주세요. 규칙과 AI는 Rust로 작성해 WebAssembly로 실행합니다.</p>
 <section id="setup" hidden>
 <p class="hp">대국 설정을 골라 주세요.</p>
@@ -125,14 +162,53 @@ dialog::backdrop{background:#0007}
 </div>
 </section>
 <section id="learn">
-<div class="chips" id="lch" aria-label="강의 목록"></div>
+<div class="chips" id="levelTabs" aria-label="학습 단계"></div><div class="chips" id="lch" aria-label="강의 목록"></div>
 <h2 id="lt"></h2>
-<p id="lm"></p>
-<canvas id="lc" aria-label="연습 바둑판"></canvas>
-<div id="lo"></div>
-<p id="lf" role="status"></p>
-<div class="bar"><button id="lprev">이전</button><button class="p" id="lnext">다음</button></div>
+<p id="lessonDetail" class="lesson-detail"></p><p id="lm"></p>
+<div id="lessonStage" class="lesson-stage">
+  <div class="lesson-board-wrap">
+    <canvas id="lc" aria-label="연습 바둑판"></canvas>
+    <span id="lessonBadge" hidden></span>
+  </div>
+  <div id="lo"></div>
+  <div class="lesson-nav"><button id="lprev">← 이전</button><button class="p" id="lnext">다음 →</button></div>
+  <p id="lf" role="status"></p>
+</div>
+<details id="studySources"><summary>학습 참고 자료</summary>
+<a href="https://britgo.org/education" target="_blank" rel="noopener">영국바둑협회 학습 안내</a> ·
+<a href="https://www.britgo.org/teaching/studying" target="_blank" rel="noopener">영국바둑협회 공부 방법</a> ·
+<a href="https://note.com/nihonkiin/n/n7a9c428f231d?hl=en" target="_blank" rel="noopener">일본기원 실전 사활·맥점</a>
+</details>
 </section>
+
+<dialog id="gameMenu" aria-labelledby="menuTitle">
+  <div class="save-head"><h2 id="menuTitle">대국 메뉴</h2><button id="closeMenu">닫기</button></div>
+  <p id="menuTime"></p>
+  <div class="menu-list">
+    <button data-action="reset">설정 바꾸기</button>
+    <button data-action="undo">한 수 무르기</button>
+    <button data-action="pass">한 수 쉬기</button>
+    <button data-action="countGame">계가</button>
+    <button data-action="saveGame">대국 저장</button>
+    <button data-action="loadGame">불러오기</button>
+    <button id="exitFull">전체 화면 종료</button>
+  </div>
+</dialog>
+<dialog id="countDialog" aria-labelledby="countTitle">
+  <div class="save-head"><h2 id="countTitle">계가</h2><button id="closeCount">닫기</button></div>
+  <p id="countResult"></p>
+  <p class="note">중국식 면적 계산입니다. 돌과 둘러싼 빈 점을 세며 백에 덤 6.5집을 더합니다. 죽은 돌은 자동 판정하지 않습니다.</p>
+</dialog>
+<dialog id="saveDialog" aria-labelledby="saveTitle">
+  <div class="save-head"><h2 id="saveTitle">대국 저장</h2><button id="closeSaves" type="button">닫기</button></div>
+  <p id="saveMessage" role="status"></p>
+  <div id="saveActions" class="bar">
+    <button id="storeLocal" class="p">이 기기에 저장</button>
+    <button id="exportGame">대국 파일 내려받기</button>
+  </div>
+  <div id="savedList"></div>
+  <label class="file-label">대국 파일 불러오기 <input id="importGame" type="file" accept=".json,.baduk,application/json"></label>
+</dialog>
 </main>
 <script>
 var GB=(function(){
@@ -242,6 +318,7 @@ var cv=document.getElementById('c'),ctx=cv.getContext('2d'),st=document.getEleme
 function bd(){return new Uint8Array(W.memory.buffer,W.board_ptr(),N*N)}
 function resultText(){var b=W.score(1),w=W.score(2)+6.5,d=Math.abs(b-w);return '대국 끝 · '+(b>w?'흑':'백')+' '+d+'집 승 (흑 '+b+' / 백 '+w+', 덤 6.5 포함)'}
 function newGame(){
+  if(typeof resetGameClock==='function')resetGameClock();
   gameVersion++;clearTimeout(aiTimer);aiTimer=null;
   N=+document.getElementById('size').value;human=+document.getElementById('side').value;
   activeLevel=+document.getElementById('lvl').value;pvp=activeLevel===0;if(pvp)human=1;W.init(N,human,(Math.random()*4e9)>>>0,+document.getElementById('lvl').value);msg='';thinking=false;hover=-1;render();
@@ -268,7 +345,7 @@ function render(){
   for(var i=0;i<N*N;i++)if(b[i])stone(i%N,(i/N)|0,b[i],1);
   if(last>=0){var lx=cell*((last%N)+1),ly=cell*(((last/N)|0)+1);ctx.strokeStyle=b[last]===1?'#fff':'#111';ctx.lineWidth=2;ctx.beginPath();ctx.arc(lx,ly,R*.4,0,7);ctx.stroke()}
   if(hover>=0&&!over&&!thinking&&turn===human&&!b[hover])stone(hover%N,(hover/N)|0,human,.45);
-  document.getElementById('c1').textContent=W.caps(1);document.getElementById('c2').textContent=W.caps(2);
+  if(typeof updatePlayers==='function')updatePlayers();
   var t=over?resultText():(thinking?'AI가 생각 중…':(pvp?(turn===1?'흑 차례':'백 차례'):(turn===human?'내 차례':'AI 차례')));
   st.textContent=(over||!msg)?t:msg+' '+t;
   document.getElementById('pass').disabled=!!over||turn!==human||thinking;
@@ -339,6 +416,7 @@ function wire(){
   wire();newGame();
 })();
 </script>
+<script src="lessons-extra.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -361,15 +439,30 @@ var LS=[
 {x:'n',b:['.xo..','.xo..','.xo..','.xo..','.xo..'],m:'그럼 흰 집은 몇 집일까요?',o:['5집','8집','10집'],a:2,ok:'흰 집은 10집! 이 판은 흰색이 더 많아요.',w:'흰 돌 오른쪽 두 줄의 빈 점을 세어 보세요.'}]},
 {t:'대국 준비',s:[{x:'i',b:E,m:'기초를 모두 배웠어요! 이제 9줄 판에서 컴퓨터와 진짜 바둑을 두어 봐요. 어렵거나 헷갈리면 언제든 한 수 무르기를 눌러도 돼요.'}]}
 ];
+LS.forEach(function(l){l.tier="초급"});LS=LS.concat(window.EXTRA_LESSONS||[]);
+var tiers=["초급","중급","상급","고급","최상급"];
 var li=0,si=0,done=false,N=5,LB=[],LT=[],clk=[],cnt=0,md='i';
 function cur(){return LS[li].s[si]}
 function nbs(i){var x=i%N,y=(i/N)|0,r=[];if(x>0)r.push(i-1);if(x<N-1)r.push(i+1);if(y>0)r.push(i-N);if(y<N-1)r.push(i+N);return r}
 function libs(){var s=LB.indexOf('x'),seen={},st=[s],L={};seen[s]=1;while(st.length){var p=st.pop();nbs(p).forEach(function(q){if(LB[q]==='x'){if(!seen[q]){seen[q]=1;st.push(q)}}else if(LB[q]==='.')L[q]=1})}return Object.keys(L).map(Number)}
-function chips(){var c=$('lch');c.innerHTML='';LS.forEach(function(l,k){var b=document.createElement('button');b.textContent=k+1;b.title=l.t;b.setAttribute('aria-label',(k+1)+'강 '+l.t);if(k===li)b.className='p';b.onclick=function(){li=k;si=0;load()};c.appendChild(b)})}
+function chips(){
+  var c=$('lch'),levels=$('levelTabs'),tier=LS[li].tier;c.innerHTML='';levels.innerHTML='';
+  tiers.forEach(function(t){
+    var b=document.createElement('button');b.textContent=t;b.className=t===tier?'p':'';
+    b.setAttribute('aria-pressed',String(t===tier));b.onclick=function(){li=LS.findIndex(function(l){return l.tier===t});si=0;load()};levels.appendChild(b);
+  });
+  LS.forEach(function(l,k){
+    if(l.tier!==tier)return;
+    var b=document.createElement('button');b.textContent=k+1;b.title=l.t;b.setAttribute('aria-label',(k+1)+'강 '+l.t);
+    if(k===li)b.className='p';b.onclick=function(){li=k;si=0;load()};c.appendChild(b);
+  });
+}
 function nav(){var last=li===LS.length-1&&si===LS[li].s.length-1;$('lnext').textContent=last?'대국하기':'다음';$('lnext').disabled=!done;$('lprev').disabled=li===0&&si===0}
 function fin(t){done=true;$('lf').textContent=t;nav();ldraw()}
 function load(){
   var s=cur();md=s.x;N=s.b.length;LB=[];LT=[];
+$('lessonDetail').textContent=LS[li].detail||'';$('lessonDetail').hidden=!LS[li].detail;
+$('lessonStage').classList.toggle('text-only',!!s.textOnly);$('lessonBadge').hidden=true;
   s.b.forEach(function(r,y){for(var x=0;x<N;x++){var c=r[x];if(c==='*'){LT.push(y*N+x);c='.'}LB.push(c)}});
   clk=[];cnt=0;done=md==='i';
   $('lt').textContent=(li+1)+'강. '+LS[li].t;$('lm').textContent=s.m;$('lf').textContent='';
@@ -409,7 +502,7 @@ $('lprev').onclick=function(){if(si>0)si--;else if(li>0){li--;si=LS[li].s.length
 window.openSavedGame=function(){tab('g')};
 function tab(t){
   var g=t==='g',h=t==='h',s=t==='s';
-  document.querySelectorAll('main>.bar,main>#c,main>.info,main>.note').forEach(function(e){e.style.display=g?'':'none'});
+  document.querySelectorAll('main>.bar,main>#c,main>.info,main>.note,main>.player-line').forEach(function(e){e.style.display=g?'':'none'});
   $('learn').hidden=t!=='l';$('home').hidden=!h;$('setup').hidden=!s;document.querySelector('.tabs').style.display=h?'none':'';document.querySelector('.sub').style.display=h?'none':'';$('tl').className=t==='l'?'p':'';$('tg').className=(g||s)?'p':'';
   if(g){if(window.W)render()}else if(t==='l')ldraw();if(s)setupUI();window.scrollTo(0,0);
 }
@@ -419,19 +512,17 @@ function setupUI(){document.querySelector('#setup .opt[data-k=side]').parentElem
 $('go').onclick=function(){window.started=true;if(window.W)newGame();tab('g')};
 $('reset').onclick=function(){tab('s')};
 load();tab('h');
+new MutationObserver(function(){
+  var text=$('lf').textContent,b=$('lessonBadge');
+  b.hidden=!text||$('lessonStage').classList.contains('text-only');
+  b.textContent=done?'정답 · 잘했어요!':'다시 생각해 보세요';
+  b.className=done?'correct':'retry';
+}).observe($('lf'),{childList:true,characterData:true,subtree:true});
 })();
 </script>
 
-<dialog id="saveDialog" aria-labelledby="saveTitle">
-  <div class="save-head"><h2 id="saveTitle">대국 저장</h2><button id="closeSaves" type="button">닫기</button></div>
-  <p id="saveMessage" role="status"></p>
-  <div id="saveActions" class="bar">
-    <button id="storeLocal" class="p">이 기기에 저장</button>
-    <button id="exportGame">대국 파일 내려받기</button>
-  </div>
-  <div id="savedList"></div>
-  <label class="file-label">대국 파일 불러오기 <input id="importGame" type="file" accept=".json,.baduk,application/json"></label>
-</dialog>
+
 <script src="saves.js"></script>
+<script src="game-tools.js"></script>
 </body>
 </html>
