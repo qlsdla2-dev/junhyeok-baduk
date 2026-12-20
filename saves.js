@@ -11,7 +11,7 @@
   function capture(){
     var moves=[];
     for(var i=0;i<W.hist_len();i++)moves.push(W.move_at(i));
-    return {version:1,size:N,side:pvp?1:human,level:activeLevel,elapsedMs:getGameElapsed(),moves:moves,date:new Date().toISOString()};
+    return {version:1,size:N,side:pvp?1:human,level:activeLevel,aiMode:activeAiMode,elapsedMs:getGameElapsed(),moves:moves,date:new Date().toISOString()};
   }
   function valid(s){
     if(!s||s.version!==1||[9,13,19].indexOf(s.size)<0||[1,2].indexOf(s.side)<0||
@@ -23,7 +23,7 @@
     var old=capture();
     function restore(t){
       gameVersion++;clearTimeout(aiTimer);aiTimer=null;cancelAiWorker();thinking=false;msg='';hover=-1;
-      N=t.size;human=t.side;activeLevel=t.level;pvp=t.level===0;
+      N=t.size;human=t.side;activeLevel=t.level;pvp=t.level===0;activeAiMode=t.aiMode==='fixed'?'fixed':'adaptive';
       $('size').value=String(N);$('side').value=String(human);$('lvl').value=String(t.level);
       W.init(N,human,123456,t.level);
       for(var i=0;i<t.moves.length;i++)if(W.replay(t.moves[i])!==0)throw new Error('대국 순서가 올바르지 않습니다.');

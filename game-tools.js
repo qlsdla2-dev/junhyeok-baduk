@@ -20,7 +20,7 @@ function updatePlayers(){
     el.querySelector('.player-name').textContent=name+' · '+color;
     el.querySelector('.player-count').textContent='따낸 돌 '+W.caps(c);
   }
-  fill('topPlayer',top,pvp?'상대 (2P)':'상대');
+  fill('topPlayer',top,pvp?'상대 (2P)':'AI · '+activeLevel+'단계 '+growthLabel(activeLevel));
   fill('bottomPlayer',bottom,pvp?'플레이어 (1P)':'플레이어');
 }
 (function(){
