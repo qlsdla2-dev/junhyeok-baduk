@@ -127,7 +127,7 @@ main.board-full{padding-top:40px}
 #studySources{font-size:13px;color:var(--mut);margin-top:14px}
 .engine-note{font-size:13px;color:#526b60;background:#eaf2ec;padding:8px 10px;border-radius:10px;margin-top:8px}
 </style>
-<link rel="stylesheet" href="child-theme.css">
+<link rel="stylesheet" href="child-theme.css?v=ai-level-2-20261220">
 </head>
 <body>
 <main>
@@ -451,7 +451,7 @@ function wire(){
   wire();newGame();
 })();
 </script>
-<script src="lessons-extra.js"></script>
+<script src="lessons-extra.js?v=ai-level-2-20261220"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -587,9 +587,9 @@ new MutationObserver(function(){
 </script>
 
 
-<script src="saves.js"></script>
-<script src="game-tools.js"></script>
-<script src="ui-decor.js"></script>
-<script src="bot-info.js"></script>
+<script src="saves.js?v=ai-level-2-20261220"></script>
+<script src="game-tools.js?v=ai-level-2-20261220"></script>
+<script src="ui-decor.js?v=ai-level-2-20261220"></script>
+<script src="bot-info.js?v=ai-level-2-20261220"></script>
 <script>var moveSoundContext=null;function playMoveSound(){try{if(!moveSoundContext)moveSoundContext=new(window.AudioContext||window.webkitAudioContext)();if(moveSoundContext.state==="suspended")moveSoundContext.resume();var c=moveSoundContext,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=390;g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.09);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.1)}catch(e){}}document.getElementById("c").addEventListener("pointerdown",function(){try{if(!moveSoundContext)moveSoundContext=new(window.AudioContext||window.webkitAudioContext)();if(moveSoundContext.state==="suspended")moveSoundContext.resume()}catch(e){}});</script></body>
 </html>
