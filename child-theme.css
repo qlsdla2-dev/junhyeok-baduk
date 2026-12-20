@@ -132,3 +132,9 @@ dialog::backdrop{background:#263d4c66}
 /* Keep the Go play screen simple; secondary tools stay in the menu. */
 main>.bar #size,main>.bar #side,main>.bar #lvl,main>.bar #new,main>.bar #reset,main>.bar #undo,main>.bar #pass,main>.bar #countGame,main>.bar #saveGame,main>.bar #loadGame{display:none}
 .result-dialog{text-align:center;width:min(90vw,390px);padding:24px;border:2px solid #dbc69f;background:linear-gradient(160deg,#fffdf7,#f6e9d1);box-shadow:0 16px 50px #33241455}.result-dialog h2{margin:3px 0 8px;color:#4d3722}.result-dialog p{margin:10px 0 18px;font-weight:750;font-size:18px}.result-mark{font-size:42px;line-height:1}.result-dialog .menu-list{grid-template-columns:1fr 1fr}
+/* Let the Go board use the largest square that fits between the two player rows. */
+html:has(main.board-full),body:has(main.board-full){overflow:hidden!important}
+main.board-full{height:100vh!important;height:100dvh!important;box-sizing:border-box!important;padding:42px 8px 8px!important;gap:0!important;justify-content:center!important;overflow:hidden!important}
+main.board-full #c,main.board-full>.player-line{width:min(calc(100vw - 16px),calc(100dvh - 108px))!important;max-width:none!important}
+main.board-full #c{height:auto!important;flex:0 0 auto!important}
+main.board-full>.player-line{min-height:34px!important;flex:0 0 auto!important;padding:3px 2px!important}
