@@ -31,6 +31,8 @@ function updatePlayers(){
     menu.querySelector('[data-action="pass"]').disabled=$('pass').disabled;
     menu.showModal();
   };
+  $('fullCount').onclick=function(){$('countGame').click()};
+  $('fullExit').onclick=function(){$('gameHome').click()};
   $('closeMenu').onclick=function(){menu.close()};
   menu.querySelectorAll('[data-action]').forEach(function(b){b.onclick=function(){menu.close();if(b.dataset.action==='reset'&&document.querySelector('main').classList.contains('board-full'))toggleFull();$(b.dataset.action).click()}});
   $('exitFull').onclick=function(){menu.close();toggleFull()};
