@@ -15,14 +15,14 @@
   }
   function valid(s){
     if(!s||s.version!==1||[9,13,19].indexOf(s.size)<0||[1,2].indexOf(s.side)<0||
-       !Number.isInteger(s.level)||s.level<0||s.level>8||!Array.isArray(s.moves)||
+       !Number.isInteger(s.level)||s.level<0||s.level>20||!Array.isArray(s.moves)||
        s.moves.length>s.size*s.size*4||!s.moves.every(function(i){return Number.isInteger(i)&&i>=-1&&i<s.size*s.size}))throw new Error('대국 파일 형식이 올바르지 않습니다.');
   }
   function apply(s){
     valid(s);
     var old=capture();
     function restore(t){
-      gameVersion++;clearTimeout(aiTimer);aiTimer=null;thinking=false;msg='';hover=-1;
+      gameVersion++;clearTimeout(aiTimer);aiTimer=null;cancelAiWorker();thinking=false;msg='';hover=-1;
       N=t.size;human=t.side;activeLevel=t.level;pvp=t.level===0;
       $('size').value=String(N);$('side').value=String(human);$('lvl').value=String(t.level);
       W.init(N,human,123456,t.level);

@@ -15,6 +15,7 @@ function updatePlayers(){
   var bottom=pvp?1:human,top=3-bottom;
   function fill(id,c,name){
     var el=document.getElementById(id),color=c===1?'흑':'백';
+    el.classList.toggle('active',W.turn()===c&&!W.over());
     el.querySelector('.player-stone').className='player-stone '+(c===1?'black':'white');
     el.querySelector('.player-name').textContent=name+' · '+color;
     el.querySelector('.player-count').textContent='따낸 돌 '+W.caps(c);
