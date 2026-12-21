@@ -40,12 +40,11 @@ function updatePlayers(){
   $('countGame').onclick=function(){
     if(!window.W)return;
     var b=W.score(1),w=W.score(2),diff=Math.abs(b-w-6.5);
-    $('countTitle').textContent=isGameOver()?'대국 계가':'현재 계가 예상';
+    $('countTitle').textContent=isGameOver()?'대국 계가':'계가 결과';
     $('confirmCount').hidden=isGameOver();
     $('countResult').textContent='흑 '+b+'집 · 백 '+w+'집 + 덤 6.5집 = '+(w+6.5)+'집. '+(b>w+6.5?'흑':'백')+' '+diff+'집 앞섬.';
     count.showModal();
   };
-  $('continueCount').onclick=function(){count.close()};
   $('confirmCount').onclick=function(){if(!window.W||isGameOver())return;manualResult={black:W.score(1),white:W.score(2)+6.5};count.close();msg='';render()};
   $('closeCount').onclick=function(){count.close()};
   setInterval(function(){
