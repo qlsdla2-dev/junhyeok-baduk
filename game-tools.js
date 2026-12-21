@@ -3,7 +3,7 @@ function getGameElapsed(){return Math.floor(clockBase+(clockStart===null?0:perfo
 function setGameElapsed(ms){clockBase=Number.isFinite(ms)&&ms>=0?ms:0;clockStart=null;syncGameClock()}
 function resetGameClock(){setGameElapsed(0)}
 function syncGameClock(){
-  var running=!!(window.started&&window.W&&!W.over()&&document.visibilityState!=='hidden'&&document.getElementById('c').style.display!=='none');
+  var running=!!(window.started&&window.W&&!isGameOver()&&document.visibilityState!=='hidden'&&document.getElementById('c').style.display!=='none');
   if(running&&clockStart===null)clockStart=performance.now();
   if(!running&&clockStart!==null){clockBase=getGameElapsed();clockStart=null}
 }
@@ -15,7 +15,7 @@ function updatePlayers(){
   var bottom=pvp?1:human,top=3-bottom;
   function fill(id,c,name){
     var el=document.getElementById(id),color=c===1?'흑':'백';
-    el.classList.toggle('active',W.turn()===c&&!W.over());
+    el.classList.toggle('active',W.turn()===c&&!isGameOver());
     el.querySelector('.player-stone').className='player-stone '+(c===1?'black':'white');
     el.querySelector('.player-name').textContent=name+' · '+color;
     el.querySelector('.player-count').textContent='따낸 돌 '+W.caps(c);
@@ -40,10 +40,13 @@ function updatePlayers(){
   $('countGame').onclick=function(){
     if(!window.W)return;
     var b=W.score(1),w=W.score(2),diff=Math.abs(b-w-6.5);
-    $('countTitle').textContent=W.over()?'대국 계가':'현재 계가 예상';
+    $('countTitle').textContent=isGameOver()?'대국 계가':'현재 계가 예상';
+    $('confirmCount').hidden=isGameOver();
     $('countResult').textContent='흑 '+b+'집 · 백 '+w+'집 + 덤 6.5집 = '+(w+6.5)+'집. '+(b>w+6.5?'흑':'백')+' '+diff+'집 앞섬.';
     count.showModal();
   };
+  $('continueCount').onclick=function(){count.close()};
+  $('confirmCount').onclick=function(){if(!window.W||isGameOver())return;manualResult={black:W.score(1),white:W.score(2)+6.5};count.close();msg='';render()};
   $('closeCount').onclick=function(){count.close()};
   setInterval(function(){
     syncGameClock();var t=formatGameTime();$('gameTime').textContent='대국 시간 '+t;
